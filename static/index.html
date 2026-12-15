@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Blink Desktop</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <!-- Loading -->
+  <section id="view-loading" class="center-view">
+    <div class="spinner"></div>
+    <p class="muted">Connecting to Blink…</p>
+  </section>
+
+  <!-- Sign in -->
+  <section id="view-login" class="center-view hidden">
+    <form id="login-form" class="auth-card">
+      <h1>Sign in to Blink</h1>
+      <p class="muted">Use the same email and password as the Blink app on your phone.</p>
+      <label>Email<input name="username" type="email" autocomplete="username" required></label>
+      <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+      <p class="error" data-error></p>
+      <button class="primary" type="submit">Sign in</button>
+      <p class="fine">Your sign-in is kept in the macOS Keychain on this Mac.</p>
+    </form>
+  </section>
+
+  <!-- 2FA -->
+  <section id="view-2fa" class="center-view hidden">
+    <form id="twofa-form" class="auth-card">
+      <h1>Enter verification code</h1>
+      <p class="muted">Blink sent a code to your email or phone.</p>
+      <label>Code<input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="8" required></label>
+      <p class="error" data-error></p>
+      <button class="primary" type="submit">Verify</button>
+      <button class="link" type="button" id="twofa-cancel">Start over</button>
+    </form>
+  </section>
+
+  <!-- Main -->
+  <section id="view-main" class="hidden">
+    <header class="topbar">
+      <div class="brand">Blink Desktop</div>
+      <nav class="tabs">
+        <button class="tab active" data-tab="cameras">Cameras</button>
+        <button class="tab" data-tab="clips">Clips</button>
+      </nav>
+      <div class="systems" id="systems"></div>
+      <div class="actions">
+        <button id="refresh-btn" title="Refresh">Refresh</button>
+        <button id="logout-btn" class="ghost">Sign out</button>
+      </div>
+    </header>
+
+    <main>
+      <div id="tab-cameras" class="tab-panel">
+        <div id="camera-grid" class="grid"></div>
+        <p id="no-cameras" class="muted hidden">No cameras found on this account.</p>
+      </div>
+      <div id="tab-clips" class="tab-panel hidden">
+        <div class="clips-toolbar">
+          <select id="clip-range">
+            <option value="1">Last 24 hours</option>
+            <option value="7" selected>Last 7 days</option>
+            <option value="30">Last 30 days</option>
+          </select>
+          <select id="clip-camera"><option value="">All cameras</option></select>
+        </div>
+        <div id="clip-list"></div>
+      </div>
+    </main>
+  </section>
+
+  <!-- Player modal -->
+  <div id="modal" class="modal hidden">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2 id="modal-title"></h2>
+        <span id="modal-badge" class="badge live hidden">LIVE</span>
+        <div class="spacer"></div>
+        <button id="modal-save" class="hidden">Save to Downloads</button>
+        <button id="modal-close" class="ghost">Close</button>
+      </div>
+      <div class="video-wrap">
+        <video id="player" controls playsinline></video>
+        <div id="player-status" class="player-status"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="/static/vendor/mpegts.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>

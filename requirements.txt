@@ -1,0 +1,4 @@
+blinkpy==0.26.0
+pywebview==6.2.1
+keyring==25.7.0
+aiohttp

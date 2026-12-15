@@ -7,6 +7,12 @@ Open **Blink Desktop** from `~/Applications` (Launchpad and Spotlight find it to
 
 - `./build_app.sh` rebuilds the app and reinstalls it into `~/Applications`.
   Run it after changing the code. The build lives in `dist/` (scratch files in `build/`).
+- `./make_dmg.sh` also builds a drag-to-install disk image,
+  `dist/Blink-Desktop-<version>-arm64.dmg`, for installing on other Macs.
+  It runs only on Apple Silicon Macs (M1 or newer) with macOS 11 or later.
+  The app isn't notarized by Apple, so the first time it opens on another Mac,
+  macOS blocks it. To allow it, open System Settings → Privacy & Security, scroll down
+  and click **Open Anyway**, then confirm. Each Mac signs in to Blink separately.
 - `./run.sh` runs it straight from source, which is handy while developing.
 - The packaged app logs to `~/Library/Logs/BlinkDesktop/blink-desktop.log`
   (reset on each launch).

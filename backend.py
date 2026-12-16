@@ -19,7 +19,7 @@ import time
 from pathlib import Path
 
 import keyring
-from aiohttp import ClientSession, web
+from aiohttp import ClientConnectorError, ClientSession, web
 from blinkpy import api
 from blinkpy.auth import Auth, BlinkTwoFARequiredError
 from blinkpy.blinkpy import Blink
@@ -280,16 +280,32 @@ def build_app(service: BlinkService, token: str) -> web.Application:
     async def state(_):
         return web.json_response({"status": service.status, "error": service.error})
 
+    def auth_failure(exc: Exception, what: str) -> None:
+        log.exception("%s failed", what)
+        if isinstance(exc, (ClientConnectorError, asyncio.TimeoutError)):
+            service.error = ("Couldn't reach Blink. Check the internet connection "
+                             "and try again.")
+        else:
+            service.error = (f"{what} failed unexpectedly ({type(exc).__name__}). "
+                             "Details are in ~/Library/Logs/BlinkDesktop.")
+
     @routes.post("/api/login")
     async def login(request):
         body = await request.json()
-        await service.login(body.get("username", "").strip(), body.get("password", ""))
+        try:
+            await service.login(body.get("username", "").strip(), body.get("password", ""))
+        except Exception as exc:  # noqa: BLE001
+            service.status = "logged_out"
+            auth_failure(exc, "Sign-in")
         return web.json_response({"status": service.status, "error": service.error})
 
     @routes.post("/api/2fa")
     async def twofa(request):
         body = await request.json()
-        await service.verify_2fa(str(body.get("code", "")).strip())
+        try:
+            await service.verify_2fa(str(body.get("code", "")).strip())
+        except Exception as exc:  # noqa: BLE001
+            auth_failure(exc, "Verification")
         return web.json_response({"status": service.status, "error": service.error})
 
     @routes.post("/api/logout")

@@ -19,8 +19,8 @@ app = BUNDLE(
     bundle_identifier="local.blinkdesktop",
     info_plist={
         "CFBundleDisplayName": "Blink Desktop",
-        "CFBundleShortVersionString": "1.0.0",
-        "CFBundleVersion": "1",
+        "CFBundleShortVersionString": "1.0.1",
+        "CFBundleVersion": "2",
         "NSHighResolutionCapable": True,
         "LSApplicationCategoryType": "public.app-category.utilities",
         "NSHumanReadableCopyright": "Personal build",

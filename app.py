@@ -4,11 +4,20 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import os
 import secrets
 import socket
 import sys
 import threading
 from pathlib import Path
+
+if getattr(sys, "frozen", False):
+    # The bundled OpenSSL looks for trusted certificates where the build machine's
+    # Python keeps them, which other Macs don't have. Use the bundled certifi list.
+    # This must run before aiohttp is imported, as it builds its SSL context on import.
+    import certifi
+    os.environ["SSL_CERT_FILE"] = certifi.where()
+    os.environ.pop("SSL_CERT_DIR", None)
 
 import webview
 from aiohttp import web
